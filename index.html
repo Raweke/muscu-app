@@ -892,6 +892,11 @@ html.gamelock,html.gamelock body{overflow:hidden;height:100%}
 /* cartes 3D + police partout */
 .fc{--fd:"Barlow Condensed","Barlow",-apple-system,system-ui,sans-serif;font-family:"Barlow",-apple-system,system-ui,sans-serif}
 .fc.c3d{touch-action:none;perspective:1100px;cursor:grab}
+/* carte retournée : défilement natif du dos, carte immobile, plus aucune animation */
+.c3d.flip{touch-action:pan-y;cursor:default}
+.c3d.flip .bk .sk{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.fc.big.flip,.fc.big.flip *,.fc.big.flip .sk::after{animation:none!important}
+.fc.big.flip .fa{visibility:hidden;transition:visibility 0s .4s}
 .fc.c3d .in{will-change:transform}
 .fc .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;mix-blend-mode:screen;z-index:3}
 
@@ -2313,13 +2318,16 @@ function card3d(fc){if(!fc)return;const inn=fc.querySelector('.in');fc.classList
   let sx=0,sy=0,base=0,ay=0,ax=0,drag=false,down=false,moved=false;
   const set=(y,x,anim)=>{inn.style.transition=anim?'transform .55s cubic-bezier(.2,.8,.3,1.05)':'none';inn.style.transform=`rotateX(${x}deg) rotateY(${y}deg)`};
   const stop=e=>e.stopPropagation();['touchstart','touchmove','touchend'].forEach(t=>fc.addEventListener(t,stop,{passive:true}));
-  fc.addEventListener('pointerdown',e=>{down=true;moved=false;sx=e.clientX;sy=e.clientY;base=fc.classList.contains('flip')?180:0;ay=base;ax=0;try{fc.setPointerCapture(e.pointerId)}catch(_){}});
-  fc.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;drag=true;
+  /* carte retournée : pas d'inclinaison, le doigt fait défiler le texte du dos */
+  fc.addEventListener('pointerdown',e=>{moved=false;if(fc.classList.contains('flip')){down=false;return}down=true;sx=e.clientX;sy=e.clientY;base=0;ay=0;ax=0;try{fc.setPointerCapture(e.pointerId)}catch(_){}});
+  fc.addEventListener('pointermove',e=>{if(!down||fc.classList.contains('flip'))return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;drag=true;
     ay=base+32*Math.tanh(dx/140);ax=24*Math.tanh(-dy/160);set(ay,ax,false);});
   const end=()=>{if(!down)return;down=false;if(!moved)return;
     set(base,0,true);setTimeout(()=>{if(down)return;inn.style.transition='';inn.style.transform='';drag=false},560)};
   fc.addEventListener('pointerup',end);fc.addEventListener('pointercancel',end);
-  fc.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;return}},true);
+  let sy0=0,scrolled=false;const sk=fc.querySelector('.bk .sk');
+  if(sk){sk.addEventListener('touchstart',e=>{sy0=sk.scrollTop;scrolled=false},{passive:true});sk.addEventListener('scroll',()=>{if(Math.abs(sk.scrollTop-sy0)>4)scrolled=true},{passive:true})}
+  fc.addEventListener('click',e=>{if(moved||scrolled){e.stopPropagation();e.preventDefault();moved=false;scrolled=false;return}},true);
 }
 /* aperçu d'un thème : on voit l'appli avec, puis on revient à la boutique */
 function themePreview(id){const it=SHOP.find(x=>x.id===id);if(!it||it.k!=='theme')return;const prev=S.settings.theme;
