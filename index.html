@@ -1448,7 +1448,7 @@ function vSeances(){
     });
     h+=`<button class="btn full ghost" style="margin-top:6px" data-a="tplEdit">${ic('plus','s')}Nouvelle séance type</button>`;
   }else{
-    h+=`<div style="position:relative;margin-bottom:10px"><input id="exq" placeholder="Rechercher un exercice" value="${esc(exSearch)}" style="padding-left:40px"><span style="position:absolute;left:12px;top:12px;color:var(--tx3)">${ic('search','s')}</span></div>`;
+    h+=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><div style="position:relative;flex:1;min-width:0"><input id="exq" placeholder="Rechercher un exercice" value="${esc(exSearch)}" style="padding-left:40px"><span style="position:absolute;left:12px;top:12px;color:var(--tx3)">${ic('search','s')}</span></div><button class="btn" style="flex:none;padding:0 16px" data-a="exEdit" aria-label="Créer un exercice">${ic('plus','s')}Créer</button></div>`;
     h+=`<div class="chips" id="exchips">${['Tous','Perso',...MUSCLES].map(m=>`<button class="chip ${exFilter===m?'on':''}" data-a="exf" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>`;
     h+=`<div id="exlist">${exListHtml()}</div><button class="btn full ghost" style="margin-top:10px" data-a="exEdit">${ic('plus','s')}Créer un exercice</button>`;
   }
@@ -1459,14 +1459,14 @@ function exFiltered(f,q){
   return S.exercises.filter(e=>(f==='Tous'||(f==='Perso'?e.custom:e.muscle===f))&&(!q||norm(e.name).includes(norm(q))||norm(e.muscle).includes(norm(q)))).sort((a,b)=>MUSCLES.indexOf(a.muscle)-MUSCLES.indexOf(b.muscle)||a.name.localeCompare(b.name,'fr'));
 }
 function exListHtml(){
-  const L=exFiltered(exFilter,exSearch);if(!L.length)return `<div class="empty">Aucun exercice trouvé.</div>`;
+  const L=exFiltered(exFilter,exSearch);if(!L.length)return `<div class="empty">Aucun exercice trouvé.${exSearch.trim()?`<button class="btn full" style="margin-top:12px" data-a="exEdit" data-n="${esc(exSearch.trim())}">${ic('plus','s')}Créer « ${esc(exSearch.trim())} »</button>`:''}</div>`;
   let h='',cur='';
   L.forEach(e=>{if(e.muscle!==cur){if(cur)h+='</div>';cur=e.muscle;h+=`<div class="h2">${esc(cur)}</div><div class="card list tight">`}
     h+=`<button class="li" style="width:100%;text-align:left" data-a="exSheet" data-id="${e.id}"><div class="grow"><div style="font-weight:550">${esc(e.name)} ${e.custom?'<span class="badge">Perso</span>':''}</div><div class="small muted">${esc(e.equip)} · ${TYPES[e.type]}</div></div>${ic('right','s')}</button>`});
   return h+'</div>';
 }
-function exEditor(id,onSaved){
-  const e=id?{...exById(id)}:{id:null,name:'',muscle:exFilter&&MUSCLES.includes(exFilter)?exFilter:'Pectoraux',equip:'Haltères',type:'charge',custom:true,note:''};
+function exEditor(id,onSaved,nm){
+  const e=id?{...exById(id)}:{id:null,name:nm||'',muscle:exFilter&&MUSCLES.includes(exFilter)?exFilter:'Pectoraux',equip:'Haltères',type:'charge',custom:true,note:''};
   const opts=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
   const body=openSheet(`<h3>${id?'Modifier l’exercice':'Nouvel exercice'}</h3>
   <div class="field"><label>Nom</label><input id="en" value="${esc(e.name)}" placeholder="Développé décliné"></div>
@@ -1927,7 +1927,7 @@ const A={
   seg:el=>{seanceSeg=el.dataset.s;render()},
   exf:el=>{exFilter=el.dataset.m;document.querySelectorAll('#exchips .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===exFilter));$('#exlist').innerHTML=exListHtml()},
   exSheet:el=>exSheet(el.dataset.id),
-  exEdit:()=>exEditor(null),
+  exEdit:el=>exEditor(null,null,el&&el.dataset&&el.dataset.n),
   tplEdit:el=>tplEditor(el.dataset.id),
   pseg:el=>{progSeg=el.dataset.s;render()},
   wk:el=>{const n=+el.dataset.n;if(weekOff+n>0)return;weekOff+=n;render()},
