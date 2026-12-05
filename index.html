@@ -1450,7 +1450,7 @@ function vSeances(){
   }else{
     h+=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><div style="position:relative;flex:1;min-width:0"><input id="exq" placeholder="Rechercher un exercice" value="${esc(exSearch)}" style="padding-left:40px"><span style="position:absolute;left:12px;top:12px;color:var(--tx3)">${ic('search','s')}</span></div><button class="btn" style="flex:none;padding:0 16px" data-a="exEdit" aria-label="Créer un exercice">${ic('plus','s')}Créer</button></div>`;
     h+=`<div class="chips" id="exchips">${['Tous','Perso',...MUSCLES].map(m=>`<button class="chip ${exFilter===m?'on':''}" data-a="exf" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>`;
-    h+=`<div id="exlist">${exListHtml()}</div><button class="btn full ghost" style="margin-top:10px" data-a="exEdit">${ic('plus','s')}Créer un exercice</button>`;
+    h+=`<div id="exlist">${exListHtml()}</div>`;
   }
   return {sub:'Programmes',title:'Séances',html:h};
 }
