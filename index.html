@@ -2101,7 +2101,7 @@ const CHANGELOG=[
 const G_DEF={on:false,activatedAt:null,cards:{},openedEarned:0,timerStock:0,timerLast:null,bought:0,boughtLeg:0,openedLeg:0,dupPts:0,spent:0,pityL:0,pityM:0,unlocked:[],effect:null,avatar:null,frame:null,packs:0};
 let G={...G_DEF};
 const saveG=()=>DB.set('game',G).catch(()=>{});
-const RAR={commun:{n:'Commune',c:'#a7b0ba',p:81.6,dup:2},rare:{n:'Rare',c:'#4fa8ff',p:15.9,dup:8},legendaire:{n:'Légendaire',c:'#ffc83d',p:2,dup:40},mythique:{n:'Mythique',c:'#ff4d6d',p:0.5,dup:150},secret:{n:'Secrète',c:'#b9a6ff',p:0,dup:0}};
+const RAR={commun:{n:'Commune',c:'#a7b0ba',p:81.1,dup:2},rare:{n:'Rare',c:'#4fa8ff',p:15.9,dup:8},legendaire:{n:'Légendaire',c:'#ffc83d',p:2,dup:40},mythique:{n:'Mythique',c:'#ff4d6d',p:1,dup:150},secret:{n:'Secrète',c:'#b9a6ff',p:0,dup:0}};
 const RORD=['commun','rare','legendaire','mythique'];
 const RK=r=>r==='secret'?9:RORD.indexOf(r);
 const STATN=['Puissance','Vitesse','Technique','Endurance','Défense','Mental'];
@@ -2196,7 +2196,7 @@ function stock(R){R=R||rewards();const earned=Math.max(0,R.boost+G.bought-G.open
 const ptsAvail=R=>Math.max(0,(R||rewards()).pts+G.dupPts-G.spent);
 
 /* ---- tirage ---- */
-function rollR(){const x=Math.random()*100;return x<0.5?'mythique':x<2.5?'legendaire':x<18.4?'rare':'commun'}
+function rollR(){const x=Math.random()*100;return x<1?'mythique':x<3?'legendaire':x<18.9?'rare':'commun'}
 const LEG_EVERY=20;
 function rollSecret(){const left=CARDS.filter(c=>c.r==='secret'&&c.img&&!G.cards[c.id]);return left.length?left[Math.floor(Math.random()*left.length)].id:null}
 /* la 1re carte secrète tombe 3 jours après l’activation, puis une toutes les 6 à 8 jours, dans le premier booster ouvert après la date prévue */
