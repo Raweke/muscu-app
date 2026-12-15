@@ -2686,7 +2686,9 @@ function shortName(n){n=String(n||'').trim();if(n.length<=7)return n;const w=n.s
   else if(S.settings.seenVersion!==APP_VERSION){S.settings.seenVersion=APP_VERSION;save('settings');setTimeout(()=>newsSheet(true),400)}
   setInterval(()=>{if(!G.on)return;tickTimer();if(tab==='home'&&!$('#game').classList.contains('on'))render();else if($('#game').classList.contains('on')&&gTab==='boost'&&!$('#gopen').classList.contains('on'))drawGame()},60000);
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+    /* nouvelle version installée : on recharge une fois pour l'afficher tout de suite */
+    let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!activeSess()){rl=true;location.reload()}})}
 })();
 </script>
 </body>
